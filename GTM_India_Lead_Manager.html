@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTM India – Lead Manager</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  background: #1a1a2e;
+  color: white;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+header h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.02em; }
+.badge {
+  background: #e94560;
+  color: white;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.header-right { display: flex; align-items: center; gap: 10px; }
+.save-btn {
+  background: #16c79a;
+  color: #1a1a2e;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: none;
+  transition: background 0.15s;
+}
+.save-btn:hover { background: #13b38a; }
+.save-btn:disabled { background: #aaa; cursor: not-allowed; }
+.signout-btn {
+  background: none;
+  color: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  display: none;
+  transition: all 0.15s;
+}
+.signout-btn:hover { color: white; border-color: rgba(255,255,255,0.5); }
+
+/* Sign-in screen */
+#signin-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 52px);
+}
+.signin-card {
+  background: white;
+  border-radius: 16px;
+  padding: 48px 56px;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  max-width: 440px;
+  width: 90%;
+}
+.signin-icon { font-size: 48px; margin-bottom: 16px; }
+.signin-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.signin-card p { color: #666; font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
+.signin-card .google-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+  color: #1a1a2e;
+}
+.signin-card .google-btn:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); border-color: #bbb; }
+.signin-card .google-btn svg { width: 18px; height: 18px; }
+.signin-note { margin-top: 16px; font-size: 12px; color: #aaa; }
+
+/* Loading */
+#loading-section {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 52px);
+  flex-direction: column;
+  gap: 16px;
+}
+.spinner {
+  width: 36px; height: 36px;
+  border: 3px solid #e5e5ea;
+  border-top-color: #16c79a;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { color: #888; font-size: 14px; }
+
+/* App shell */
+#app { display: none; }
+
+.summary-bar {
+  background: white;
+  border-bottom: 1px solid #e5e5ea;
+  padding: 10px 24px;
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  color: #555;
+}
+.summary-bar .stat strong { color: #1a1a2e; }
+.summary-bar .stat.leads strong { color: #16c79a; }
+
+/* Tabs */
+.tab-bar {
+  background: white;
+  border-bottom: 2px solid #e5e5ea;
+  padding: 0 24px;
+  display: flex;
+  gap: 0;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #888;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: #1a1a2e; }
+.tab-btn.active { color: #1a1a2e; border-bottom-color: #e94560; font-weight: 600; }
+.tab-btn .count {
+  background: #f0f2f5;
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px;
+  margin-left: 6px;
+}
+.tab-btn.active .count { background: #ffe5e9; color: #e94560; }
+
+/* Table */
+#search-bar { padding: 20px 24px 0; }
+.table-container { padding: 8px 24px 20px; overflow-x: auto; }
+.search-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.search-input {
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 13px;
+  width: 260px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-input:focus { border-color: #16c79a; }
+.row-count-label { color: #888; font-size: 12px; margin-left: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  font-size: 12.5px;
+  min-width: 900px;
+}
+thead { background: #1a1a2e; color: white; }
+th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #fafafa; }
+
+select.qualify-sel {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+  min-width: 100px;
+  transition: background 0.15s, border-color 0.15s;
+}
+select.qualify-sel.val-y { background: #d4edda; border-color: #28a745; color: #155724; font-weight: 600; }
+select.qualify-sel.val-n { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+
+select.touch-sel {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+  min-width: 60px;
+}
+select.touch-sel.val-y { background: #d4edda; border-color: #28a745; color: #155724; font-weight: 600; }
+
+tbody tr.qualified { background: #f0fdf9; }
+tbody tr.qualified:hover { background: #e6faf5; }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: #aaa;
+  font-size: 14px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+td.num-col, th.num-col { width: 40px; color: #aaa; font-size: 11px; }
+
+.source-pill {
+  background: #e8f4fd;
+  color: #0066cc;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Save confirmation toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #1a1a2e;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  display: none;
+  z-index: 300;
+  animation: slideup 0.2s ease;
+}
+.toast.success { border-left: 4px solid #16c79a; }
+.toast.error   { border-left: 4px solid #e94560; }
+@keyframes slideup { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>GTM India</h1>
+    <span class="badge">Lead Manager</span>
+  </div>
+  <div class="header-right">
+    <button class="save-btn" id="save-btn" onclick="saveToSheets()">Save to Sheets</button>
+    <button class="signout-btn" id="signout-btn" onclick="signOut()">Sign out</button>
+  </div>
+</header>
+
+<!-- Sign-in -->
+<div id="signin-section">
+  <div class="signin-card">
+    <div class="signin-icon">📊</div>
+    <h2>GTM India Lead Manager</h2>
+    <p>Sign in with the Google account that has access to your GTM India Database sheet.</p>
+    <button class="google-btn" onclick="signIn()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <p class="signin-note">Access is limited to this sheet only (drive.file scope).</p>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="loading-section">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Loading your database...</div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <div class="summary-bar" id="summary-bar"></div>
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-dc"       onclick="switchTab('dc')">Director Candidates <span class="count" id="cnt-dc">0</span></button>
+    <button class="tab-btn"        id="tab-founders" onclick="switchTab('founders')">Founders <span class="count" id="cnt-founders">0</span></button>
+    <button class="tab-btn"        id="tab-leads"    onclick="switchTab('leads')">Leads <span class="count" id="cnt-leads">0</span></button>
+  </div>
+  <div id="search-bar"></div>
+  <div class="table-container" id="tab-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const CLIENT_ID   = '887565876267-b8cujccg2ol8b690br1htdr0gb0p9sbn.apps.googleusercontent.com';
+const SHEET_ID    = '112PbVvw3qSOp2DLJPqvxzfr5X5-YxJu9';
+const SCOPES      = 'https://www.googleapis.com/auth/drive.file';
+const SHEETS_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let accessToken = null;
+let dcRows  = [];   // {data:[...11 cols], qualify:'Y'|'N'|''}
+let fRows   = [];
+let leads   = [];   // {data:[...11 cols], touches:{...}}
+let curTab  = 'dc';
+let dcFilter = '', fFilter = '', lFilter = '';
+
+const PERSON_HDRS = ['#','First Name','Last Name','Name','Designation','Company','Location','Email','Phone No','LinkedIn','Source Event'];
+const TOUCH_KEYS  = ['1st Touch','2nd Touch','3rd Touch','4th Touch','5th Touch','Active Sales Cycle'];
+const EMAIL_I     = 7;
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+function signIn() {
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: async (resp) => {
+      if (resp.error) { showToast('Sign-in failed: ' + resp.error, 'error'); return; }
+      accessToken = resp.access_token;
+      document.getElementById('signout-btn').style.display = 'block';
+      showLoading('Loading your database...');
+      await loadFromSheets();
+    }
+  });
+  client.requestAccessToken({ prompt: 'consent' });
+}
+
+function signOut() {
+  if (accessToken) google.accounts.oauth2.revoke(accessToken, () => {});
+  accessToken = null;
+  dcRows = []; fRows = []; leads = [];
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('save-btn').style.display = 'none';
+  document.getElementById('signout-btn').style.display = 'none';
+  document.getElementById('signin-section').style.display = 'flex';
+}
+
+// ── Sheets API helpers ────────────────────────────────────────────────────────
+async function sheetsGet(range) {
+  const url = `${SHEETS_BASE}/${SHEET_ID}/values/${encodeURIComponent(range)}?valueRenderOption=FORMATTED_VALUE`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!res.ok) throw new Error(`Sheets API error ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data.values || [];
+}
+
+async        function sheetsClear(range) {
+  const url = `${SHEETS_BASE}/${SHEET_ID}/values/${encodeURIComponent(range)}:clear`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
+  });
+  if (!res.ok) throw new Error(`Clear error ${res.status}: ${await res.text()}`);
+}
+
+async function sheetsWrite(range, values) {
+  const url = `${SHEETS_BASE}/${SHEET_ID}/values/${encodeURIComponent(range)}?valueInputOption=RAW`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ range, values })
+  });
+  if (!res.ok) throw new Error(`Write error ${res.status}: ${await res.text()}`);
+}
+
+// ── Load ──────────────────────────────────────────────────────────────────────
+async function loadFromSheets() {
+  try {
+    // Director Candidates
+    const dcRaw = await sheetsGet('Director Candidates!A:M');
+    const dcHdr = dcRaw[0] || [];
+    const dcQIdx = dcHdr.indexOf('Qualify? (Y/N)');
+    dcRows = dcRaw.slice(1)
+      .filter(r => r.some(c => c != null && c !== ''))
+      .map(r => ({
+        data: padRow(r.slice(0, 11)),
+        qualify: dcQIdx >= 0 ? (r[dcQIdx] || '') : ''
+      }));
+
+    // Founders
+    const fRaw = await sheetsGet('Founders!A:M');
+    const fHdr = fRaw[0] || [];
+    const fQIdx = fHdr.indexOf('Qualify? (Y/N)');
+    fRows = fRaw.slice(1)
+      .filter(r => r.some(c => c != null && c !== ''))
+      .map(r => ({
+        data: padRow(r.slice(0, 11)),
+        qualify: fQIdx >= 0 ? (r[fQIdx] || '') : ''
+      }));
+
+    // Leads
+    const lRaw = await sheetsGet('Leads!A:R');
+    leads = lRaw.slice(1)
+      .filter(r => r.some(c => c != null && c !== ''))
+      .map(r => ({
+        data: padRow(r.slice(0, 11)),
+        touches: {
+          '1st Touch':          r[11] || '',
+          '2nd Touch':          r[12] || '',
+          '3rd Touch':          r[13] || '',
+          '4th Touch':          r[14] || '',
+          '5th Touch':          r[15] || '',
+          'Active Sales Cycle': r[16] || ''
+        }
+      }));
+
+    // Sync qualify state from Leads back into DC and Founders
+    const leadsEmails = new Set(leads.map(r => norm(r.data[EMAIL_I])));
+    dcRows.forEach(r => { if (leadsEmails.has(norm(r.data[EMAIL_I]))) r.qualify = 'Y'; });
+    fRows.forEach(r  => { if (leadsEmails.has(norm(r.data[EMAIL_I]))) r.qualify = 'Y'; });
+
+    showApp();
+  } catch(err) {
+    hideLoading();
+    showToast('Failed to load: ' + err.message, 'error');
+    console.error(err);
+  }
+}
+
+function padRow(r) {
+  const out = [];
+  for (let i = 0; i < 11; i++) out.push(r[i] != null ? r[i] : null);
+  return out;
+}
+
+// ── Save ──────────────────────────────────────────────────────────────────────
+async function saveToSheets() {
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    // Director Candidates
+    const dcOut = [
+      [...PERSON_HDRS, 'Qualify? (Y/N)'],
+      ...dcRows.map(r => [...r.data.map(v => v ?? ''), r.qualify || ''])
+    ];
+    await sheetsClear('Director Candidates!A:M');
+    await sheetsWrite('Director Candidates!A1', dcOut);
+
+    // Founders
+    const fOut = [
+      [...PERSON_HDRS, 'Qualify? (Y/N)'],
+      ...fRows.map(r => [...r.data.map(v => v ?? ''), r.qualify || ''])
+    ];
+    await sheetsClear('Founders!A:M');
+    await sheetsWrite('Founders!A1', fOut);
+
+    // Leads
+    const lOut = [
+      [...PERSON_HDRS, ...TOUCH_KEYS],
+      ...leads.map(r => [...r.data.map(v => v ?? ''), ...TOUCH_KEYS.map(k => r.touches[k] || '')])
+    ];
+    await sheetsClear('Leads!A:R');
+    await sheetsWrite('Leads!A1', lOut);
+
+    showToast('Saved to Google Sheets', 'success');
+  } catch(err) {
+    showToast('Save failed: ' + err.message, 'error');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save to Sheets';
+  }
+}
+
+// ── UI state transitions ──────────────────────────────────────────────────────
+function showLoading(msg) {
+  document.getElementById('signin-section').style.display = 'none';
+  document.getElementById('loading-section').style.display = 'flex';
+  document.getElementById('loading-text').textContent = msg || 'Loading...';
+}
+
+function hideLoading() {
+  document.getElementById('loading-section').style.display = 'none';
+}
+
+function showApp() {
+  hideLoading();
+  updateCounts();
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('save-btn').style.display = 'block';
+  switchTab('dc');
+}
+
+// ── Qualify change ────────────────────────────────────────────────────────────
+function onQualify(source, idx, val) {
+  const pool = source === 'dc' ? dcRows : fRows;
+  pool[idx].qualify = val;
+  const email = norm(pool[idx].data[EMAIL_I]);
+
+  if (val === 'Y') {
+    if (!leads.find(r => norm(r.data[EMAIL_I]) === email)) {
+      leads.push({
+        data: [leads.length + 1, ...pool[idx].data.slice(1)],
+        touches: { '1st Touch':'','2nd Touch':'','3rd Touch':'','4th Touch':'','5th Touch':'','Active Sales Cycle':'' }
+      });
+    }
+  } else {
+    const li = leads.findIndex(r => norm(r.data[EMAIL_I]) === email);
+    if (li >= 0) {
+      leads.splice(li, 1);
+      leads.forEach((r, i) => r.data[0] = i + 1);
+    }
+  }
+  updateCounts();
+  if (curTab === 'leads') renderTab();
+}
+
+function onTouch(leadsIdx, key, val) {
+  leads[leadsIdx].touches[key] = val;
+}
+
+// ── Counts ────────────────────────────────────────────────────────────────────
+function updateCounts() {
+  document.getElementById('cnt-dc').textContent      = dcRows.length;
+  document.getElementById('cnt-founders').textContent = fRows.length;
+  document.getElementById('cnt-leads').textContent    = leads.length;
+  const dcY = dcRows.filter(r => r.qualify === 'Y').length;
+  const fY  = fRows.filter(r => r.qualify === 'Y').length;
+  document.getElementById('summary-bar').innerHTML = `
+    <span class="stat">Director Candidates: <strong>${dcRows.length}</strong></span>
+    <span class="stat">Founders: <strong>${fRows.length}</strong></span>
+    <span class="stat leads">Qualified leads: <strong>${leads.length}</strong>
+      <span style="color:#888;font-size:11px"> (${dcY} from directors · ${fY} from founders)</span>
+    </span>
+  `;
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  curTab = tab;
+  ['dc','founders','leads'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  renderSearchBar();
+  renderTab();
+}
+
+function renderSearchBar() {
+  const bar = document.getElementById('search-bar');
+  let placeholder, source, value;
+  if      (curTab === 'dc')       { placeholder = 'Search…';       source = 'dc';       value = dcFilter; }
+  else if (curTab === 'founders') { placeholder = 'Search…';       source = 'founders'; value = fFilter;  }
+  else                            { placeholder = 'Search leads…'; source = 'leads';    value = lFilter;  }
+  bar.innerHTML = `<div class="search-row">
+    <input class="search-input" type="text" placeholder="${placeholder}" value="${esc(value)}"
+      oninput="setFilter('${source}', this.value)">
+    <span class="row-count-label" id="row-count-label"></span>
+  </div>`;
+}
+
+function renderTab() {
+  if      (curTab === 'dc')       renderCandidates(dcRows, 'dc',       dcFilter);
+  else if (curTab === 'founders') renderCandidates(fRows,  'founders', fFilter);
+  else                            renderLeads();
+}
+
+// ── Candidate table ───────────────────────────────────────────────────────────
+function renderCandidates(rows, source, filter) {
+  const container = document.getElementById('tab-content');
+  const q = filter.toLowerCase();
+  const visible = q ? rows.filter(r => r.data.some(c => norm(c).includes(q))) : rows;
+  const countEl = document.getElementById('row-count-label');
+  if (countEl) countEl.textContent = `${visible.length} of ${rows.length} rows`;
+  if (!visible.length) {
+    container.innerHTML = '<div class="empty-state">No rows match your search.</div>';
+    return;
+  }
+  let html = `<div style="overflow-x:auto"><table>
+    <thead><tr>
+      <th class="num-col">#</th>
+      <th>First Name</th><th>Last Name</th><th>Name</th><th>Designation</th>
+      <th>Company</th><th>Location</th><th>Email</th><th>Phone No</th>
+      <th>LinkedIn</th><th>Source Event</th><th>Qualify?</th>
+    </tr></thead><tbody>`;
+
+  visible.forEach((row) => {
+    const realIdx = rows.indexOf(row);
+    const d = row.data;
+    const q = row.qualify;
+    const qClass   = q === 'Y' ? 'val-y' : (q === 'N' ? 'val-n' : '');
+    const rowClass = q === 'Y' ? 'qualified' : '';
+    const src = d[10] ? `<span class="source-pill">${esc(d[10])}</span>` : '';
+    const li  = d[9]  ? `<a href="${esc(d[9])}" target="_blank" style="color:#0066cc;font-size:11px">↗ profile</a>` : '';
+    html += `<tr class="${rowClass}">
+      <td class="num-col">${d[0] ?? realIdx+1}</td>
+      <td>${esc(d[1])}</td><td>${esc(d[2])}</td>
+      <td title="${esc(d[3])}">${esc(d[3])}</td>
+      <td title="${esc(d[4])}">${esc(d[4])}</td>
+      <td title="${esc(d[5])}">${esc(d[5])}</td>
+      <td>${esc(d[6])}</td>
+      <td title="${esc(d[7])}">${esc(d[7])}</td>
+      <td>${esc(d[8])}</td>
+      <td>${li}</td><td>${src}</td>
+      <td>
+        <select class="qualify-sel ${qClass}"
+          onchange="onQualify('${source}',${realIdx},this.value);this.className='qualify-sel '+(this.value==='Y'?'val-y':this.value==='N'?'val-n':'')">
+          <option value="" ${!q?'selected':''}>— select —</option>
+          <option value="Y" ${q==='Y'?'selected':''}>Y</option>
+          <option value="N" ${q==='N'?'selected':''}>N</option>
+        </select>
+      </td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  container.innerHTML = html;
+}
+
+// ── Leads table ───────────────────────────────────────────────────────────────
+function renderLeads() {
+  const container = document.getElementById('tab-content');
+  const q = lFilter.toLowerCase();
+  const visible = q ? leads.filter(r => r.data.some(c => norm(c).includes(q))) : leads;
+  const countEl = document.getElementById('row-count-label');
+  if (countEl) countEl.textContent = `${visible.length} of ${leads.length} leads`;
+  if (!visible.length) {
+    container.innerHTML = `<div class="empty-state">
+      ${leads.length === 0
+        ? 'No leads yet. Go to Director Candidates or Founders and mark rows as <strong>Y</strong> to qualify them.'
+        : 'No leads match your search.'}
+    </div>`;
+    return;
+  }
+  let html = `<div style="overflow-x:auto"><table>
+    <thead><tr>
+      <th class="num-col">#</th>
+      <th>First Name</th><th>Last Name</th><th>Designation</th><th>Company</th>
+      <th>Email</th><th>Phone No</th><th>LinkedIn</th><th>Source Event</th>
+      ${TOUCH_KEYS.map(k => `<th>${k}</th>`).join('')}
+    </tr></thead><tbody>`;
+
+  visible.forEach((row) => {
+    const realIdx = leads.indexOf(row);
+    const d = row.data;
+    const src = d[10] ? `<span class="source-pill">${esc(d[10])}</span>` : '';
+    const li  = d[9]  ? `<a href="${esc(d[9])}" target="_blank" style="color:#0066cc;font-size:11px">↗</a>` : '';
+    html += `<tr class="qualified">
+      <td class="num-col">${d[0] ?? realIdx+1}</td>
+      <td>${esc(d[1])}</td><td>${esc(d[2])}</td>
+      <td title="${esc(d[4])}">${esc(d[4])}</td>
+      <td title="${esc(d[5])}">${esc(d[5])}</td>
+      <td title="${esc(d[7])}">${esc(d[7])}</td>
+      <td>${esc(d[8])}</td><td>${li}</td><td>${src}</td>
+      ${TOUCH_KEYS.map(k => {
+        const v = row.touches[k] || '';
+        const cls = v === 'Y' ? 'val-y' : '';
+        return `<td><select class="touch-sel ${cls}"
+          onchange="onTouch(${realIdx},'${k}',this.value);this.className='touch-sel '+(this.value==='Y'?'val-y':'')">
+          <option value="" ${!v?'selected':''}>—</option>
+          <option value="Y" ${v==='Y'?'selected':''}>Y</option>
+          <option value="N" ${v==='N'?'selected':''}>N</option>
+        </select></td>`;
+      }).join('')}
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  container.innerHTML = html;
+}
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+function setFilter(source, val) {
+  if      (source === 'dc')       dcFilter = val;
+  else if (source === 'founders') fFilter  = val;
+  else                            lFilter  = val;
+  renderTab();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+// ── Utility ───────────────────────────────────────────────────────────────────
+function norm(v) { return (v || '').toString().toLowerCase().trim(); }
+
+function esc(v) {
+  if (v == null) return '';
+  return String(v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
